@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>マイバーガーショップ 🍔</title>
+<style>
+:root{--ink:#382719;--muted:#806d5d;--cream:#fff8e9;--paper:#fffdf7;--orange:#ed8b32;--green:#5b8d55;--line:#eadcc8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff1d5,#f8dfb9);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:28px 18px;text-align:center;background:#f6b85c;border-bottom:5px solid #dc8737}header h1{margin:0;font-size:clamp(26px,5vw,42px)}header p{margin:8px 0 0}
+main{max-width:980px;margin:22px auto;padding:0 14px 36px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat,.panel{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 0 #e8d5b8}.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{font-size:23px}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.panel h2{margin:0 0 12px;font-size:20px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:13px 12px;background:var(--orange);color:#382719;font-weight:750;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #c56d25;transition:transform .08s}button:active{transform:translateY(2px);box-shadow:0 1px 0 #c56d25}button.secondary{background:#dcebd5;box-shadow:0 3px 0 #9bb98d}button.dark{background:#eadfcf;box-shadow:0 3px 0 #c8b69e}button:disabled{opacity:.45;cursor:not-allowed}
+.action small{display:block;font-weight:500;font-size:12px;margin-top:4px}.wide{grid-column:1/-1}
+.shop-art{text-align:center;font-size:64px;padding:10px 0 2px}.log{height:245px;overflow:auto;background:#fff8ec;border-radius:10px;padding:10px;font-size:14px;line-height:1.65}.log p{margin:0 0 6px;border-bottom:1px dashed #eadcc8;padding-bottom:5px}
+.progress{height:10px;background:#eee2d3;border-radius:20px;overflow:hidden;margin-top:8px}.progress div{height:100%;background:var(--green);width:0}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>🍔 マイバーガーショップ</h1><p>小さなお店から、街で人気のバーガーショップを目指そう！</p></header>
+<main>
+<section class="stats">
+<div class="stat"><span>💰 所持金</span><strong id="money">¥3,000</strong></div>
+<div class="stat"><span>📅 営業日</span><strong id="day">1 / 7日目</strong></div>
+<div class="stat"><span>⭐ お店の評判</span><strong id="rep">★ 1.0</strong></div>
+<div class="stat"><span>🧾 今日の売上</span><strong id="sales">¥0</strong></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>🏪 今日のお店</h2><div class="shop-art">🍔 🥤 🍟</div>
+<p style="text-align:center;color:var(--muted);margin:0 0 14px">いらっしゃいませ！今日もおいしいバーガーを作ろう。</p>
+<div class="actions">
+<button class="action" id="sell"><span>🍔 バーガーを販売</span><small>販売価格 ¥500・材料各1個</small></button>
+<button class="action" id="deluxe"><span>🍔 豪華バーガーを販売</span><small>販売価格 ¥800・バンズ1 / パティ2</small></button>
+<button class="action secondary" id="stock"><span>📦 食材を仕入れる</span><small>¥500でバンズ・パティ各10個</small></button>
+<button class="action secondary" id="decor"><span>✨ 内装をアップグレード</span><small>¥1,000・評判アップ</small></button>
+<button class="action secondary wide" id="equip"><span>🍳 調理設備をアップグレード</span><small>¥2,000・販売チャンスが増える</small></button>
+<button class="action dark wide" id="close">🌙 今日の営業を終える</button>
+</div>
+</section>
+<aside class="panel">
+<h2>📋 お店の情報</h2>
+<p>🥯 バンズ：<strong id="buns">10</strong> 個</p><div class="progress"><div id="bunbar"></div></div>
+<p>🥩 パティ：<strong id="patties">10</strong> 個</p><div class="progress"><div id="patbar"></div></div>
+<p>🪑 内装レベル：<strong id="decorLevel">1</strong></p>
+<p>🍳 設備レベル：<strong id="equipLevel">1</strong></p>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<h2>📖 お店の日記</h2><div class="log" id="log" aria-live="polite"><p>お店をオープンしました！まずはバーガーを販売してみよう。</p></div>
+</aside>
+</div>
+<footer>7日間の営業で、できるだけお店を大きくしよう！ゲームの進行状況はこのページを開いている間だけ保存されます。</footer>
+</main>
+<script>
+const state={money:3000,day:1,rep:1,sales:0,buns:10,patties:10,decor:1,equip:1,served:0,finished:false};
+const $=id=>document.getElementById(id);
+const yen=n=>'¥'+n.toLocaleString('ja-JP');
+function log(s){const p=document.createElement('p');p.textContent=s;$('log').prepend(p)}
+function render(){
+$('money').textContent=yen(state.money);$('day').textContent=state.finished?'終了':state.day+' / 7日目';
+$('rep').textContent='★ '+state.rep.toFixed(1);$('sales').textContent=yen(state.sales);
+$('buns').textContent=state.buns;$('patties').textContent=state.patties;
+$('decorLevel').textContent=state.decor;$('equipLevel').textContent=state.equip;
+$('bunbar').style.width=Math.min(100,state.buns*2)+'%';$('patbar').style.width=Math.min(100,state.patties*2)+'%';
+const off=state.finished;['sell','deluxe','stock','decor','equip','close'].forEach(id=>$(id).disabled=off);
+$('sell').disabled=off||state.buns<1||state.patties<1;
+$('deluxe').disabled=off||state.buns<1||state.patties<2;
+$('stock').disabled=off||state.money<500;$('decor').disabled=off||state.money<1000;
+$('equip').disabled=off||state.money<2000;
+}
+function sell(deluxe){
+const buns=1,pats=deluxe?2:1,price=deluxe?800:500;
+if(state.buns<buns||state.patties<pats){log('材料が足りないよ！食材を仕入れよう。');return}
+state.buns-=buns;state.patties-=pats;state.money+=price;state.sales+=price;state.served++;
+state.rep=Math.min(5,state.rep+(deluxe?.12:.07));
+log((deluxe?'豪華バーガー':'バーガー')+'を販売！ '+yen(price)+' の売上。ありがとう！');render();
+}
+$('sell').onclick=()=>sell(false);$('deluxe').onclick=()=>sell(true);
+$('stock').onclick=()=>{if(state.money<500)return;state.money-=500;state.buns+=10;state.patties+=10;log('食材を仕入れた！バンズとパティが各10個増えたよ。');render()};
+$('decor').onclick=()=>{if(state.money<1000)return;state.money-=1000;state.decor++;state.rep=Math.min(5,state.rep+.35);log('お店が素敵になった！評判が上がったよ。');render()};
+$('equip').onclick=()=>{if(state.money<2000)return;state.money-=2000;state.equip++;log('調理設備を強化！営業終了時のお客さんが増えやすくなったよ。');render()};
+$('close').onclick=()=>{
+const demand=Math.max(1,Math.round((2+state.rep*1.5+state.decor+state.equip)*(.75+Math.random()*.5)));
+const bonus=demand*40;state.money+=bonus;state.sales+=bonus;
+log('本日の営業終了！追加のテイクアウト注文 '+demand+' 件で '+yen(bonus)+' の売上。');
+if(state.day>=7){state.finished=true;log('🎉 7日間の営業おつかれさま！最終所持金は '+yen(state.money)+'。'+(state.money>=7000?'大繁盛！立派なショップになったね！':'ここからもっと人気店にできそう！'));$('close').textContent='🎉 ゲーム終了';}
+else{state.day++;state.sales=0;log(' '+state.day+'日目スタート！今日も頑張ろう。');}
+render();
+};
+render();
+</script>
+</body></html>
